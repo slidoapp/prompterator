@@ -138,6 +138,8 @@ PROMPT_TEXT_AREA_HEIGHT = 300
 PROMPT_PREVIEW_TEXT_AREA_HEIGHT = 200
 
 DATAFILE_FILTER_ALL = "all"
+# file name of the datafile whose data is shown in the main panel, if any
+LOADED_DATAFILE_KEY = "loaded_datafile"
 
 DEFAULT_JSON_SCHEMA = """{
   "title": "translate_json_schema",

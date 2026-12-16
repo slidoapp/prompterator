@@ -68,6 +68,7 @@ def initialise_session_from_uploaded_file(df):
             df[essential_col] = pd.Series(dtype=col_type)
 
     st.session_state["df"] = df
+    st.session_state[c.LOADED_DATAFILE_KEY] = None
     st.session_state[c.COLS_TO_SHOW_KEY] = [c.TEXT_ORIG_COL]
     st.session_state.row = st.session_state.df.iloc[c.DEFAULT_ROW_NO]
 
@@ -195,6 +196,8 @@ def run_prompt(progress_ui_area):
         row[c.LABEL_COL] = None
         st.session_state.df.loc[len(st.session_state.df)] = row
 
+    # the generated data no longer matches the datafile it was loaded from
+    st.session_state[c.LOADED_DATAFILE_KEY] = None
     initialise_labelling()
 
 
@@ -238,6 +241,7 @@ def show_selected_datafile(file_name):
 
     set_session_state(
         df=df,
+        **{c.LOADED_DATAFILE_KEY: file_name},
         row_number=c.DEFAULT_ROW_NO,
         row=row,
         current_row_label=row[c.LABEL_COL],
@@ -355,6 +359,14 @@ def set_up_ui_saved_datafiles():
                         color: white;
                         border-radius: 32px;
                     }
+                    .datafile-loaded-badge {
+                        margin-left: 6px;
+                        padding: 1px 8px;
+                        border-radius: 32px;
+                        background: #0AC778;
+                        color: white;
+                        white-space: nowrap;
+                    }
                     .datafile-key-info-label:not(:first-child) {
                         margin-left: 2px;
                     }
@@ -371,6 +383,11 @@ def set_up_ui_saved_datafiles():
                 with col1:
                     # empty name would break HTML rendering, replace it
                     prompt_name = metadata.get(c.PROMPT_NAME_KEY, "") or "&nbsp;"
+                    loaded_badge = (
+                        "<span class='datafile-loaded-badge'>loaded</span>"
+                        if file_name == st.session_state.get(c.LOADED_DATAFILE_KEY)
+                        else ""
+                    )
 
                     # prettify the timestamp
                     input_timestamp = metadata[c.TIMESTAMP_COL]
@@ -385,7 +402,7 @@ def set_up_ui_saved_datafiles():
                     st.markdown(
                         f"""
                     <div class='datafile-timestamp'>
-                        {timestamp.strftime(output_format)}
+                        {timestamp.strftime(output_format)}{loaded_badge}
                     </div>
                     <div class='datafile-name'>
                         {prompt_name}

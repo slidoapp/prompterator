@@ -238,6 +238,7 @@ def save_labelled_data():
     }
     with open(file_name, "w") as f:
         json.dump(contents, f)
+    st.session_state[c.LOADED_DATAFILE_KEY] = os.path.basename(file_name)
 
 
 def ensure_datafiles_directory_exists():
