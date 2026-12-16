@@ -842,12 +842,31 @@ def show_dataframe():
 
 
 def process_uploaded_file():
-    if st.session_state.uploaded_file is not None:
+    st.session_state[c.UPLOAD_ERROR_KEY] = None
+    if st.session_state.uploaded_file is None:
+        return
+
+    # On an invalid file, keep the current data and prompts and show the error in the uploader.
+    try:
         df = pd.read_csv(st.session_state.uploaded_file)
-        df = df.where(pd.notnull(df), None)
-        assert c.TEXT_ORIG_COL in df.columns
-        st.session_state.responses_generated_externally = c.TEXT_GENERATED_COL in df.columns
-        initialise_session_from_uploaded_file(df)
+    except ValueError as e:  # pandas' parsing errors and UnicodeDecodeError are ValueErrors
+        st.session_state[c.UPLOAD_ERROR_KEY] = f"Couldn't read the uploaded file as a CSV: {e}"
+        return
+
+    missing_cols = [col for col in c.REQUIRED_CSV_COLS if col not in df.columns]
+    if missing_cols:
+        st.session_state[c.UPLOAD_ERROR_KEY] = (
+            f"The uploaded CSV needs at least these columns: {c.REQUIRED_CSV_COLS}. "
+            f"Missing: {missing_cols}. Found: {df.columns.tolist()}."
+        )
+        return
+    if df.empty:
+        st.session_state[c.UPLOAD_ERROR_KEY] = "The uploaded CSV has no data rows."
+        return
+
+    df = df.where(pd.notnull(df), None)
+    st.session_state.responses_generated_externally = c.TEXT_GENERATED_COL in df.columns
+    initialise_session_from_uploaded_file(df)
 
 
 # Add the logo and bring the padding down (we've got the title in the logo anyway)
@@ -869,6 +888,8 @@ with st.sidebar.expander(label="Input data uploader", expanded=True):
         key="uploaded_file",
         on_change=process_uploaded_file,
     )
+    if st.session_state.get(c.UPLOAD_ERROR_KEY):
+        st.error(st.session_state[c.UPLOAD_ERROR_KEY])
 
 # create a helper element at the top of the main UI section to later help us target the area in
 # selectors
