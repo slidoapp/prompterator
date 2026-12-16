@@ -62,6 +62,20 @@ def assign_label(label_value):
     show_next_row()
 
 
+def clear_labels():
+    # only the labels in memory are cleared; the datafile on disk changes only on Save
+    st.session_state.df[c.LABEL_COL] = None
+    if c.REUSED_PAST_LABEL_COL in st.session_state.df.columns:
+        st.session_state.df[c.REUSED_PAST_LABEL_COL] = None
+    set_session_state(
+        reuse_past_labels=False,
+        skip_past_label_rows=False,
+        rows_for_labelling=list(range(len(st.session_state.df))),
+        row_number=c.DEFAULT_ROW_NO,
+    )
+    update_displayed_data_point()
+
+
 def initialise_session_from_uploaded_file(df):
     for essential_col, col_type in c.DATAFILE_ESSENTIAL_COLUMNS.items():
         if essential_col not in df.columns:
@@ -801,8 +815,13 @@ def set_up_ui_labelling():
         key="skip_past_label_rows",
         on_change=_handle_skip_past_label_rows_toggle,
     )
-    labelling_container.button(
-        "Save ⤵️", key="save_labelled_data", on_click=u.save_labelled_data, type="primary"
+    col9, col10, _ = labelling_container.columns([2, 3, 5])
+    col9.button("Save ⤵️", key="save_labelled_data", on_click=u.save_labelled_data, type="primary")
+    col10.button(
+        "Clear labels",
+        key="clear_labels",
+        on_click=clear_labels,
+        help="Remove all labels from the data shown. Saved datafiles don't change.",
     )
 
 
