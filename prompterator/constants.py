@@ -93,6 +93,10 @@ RESPONSE_DATA_COL = "response_data"
 LABEL_COL = "human_label"
 REUSED_PAST_LABEL_COL = "reused_label"
 TIMESTAMP_COL = "timestamps"
+# datafiles are named after the timestamp they were saved at, which is also stored in their metadata
+DATAFILE_TIMESTAMP_FORMAT = "%Y-%m-%d-%H-%M-%S"
+# older datafiles were saved with this format (unpadded, e.g. "6-9-25_9:05:01", which parses too)
+LEGACY_DATAFILE_TIMESTAMP_FORMAT = "%m-%d-%y_%H:%M:%S"
 MODEL_KEY = "model"
 PROMPT_CREATOR_KEY = "creator"
 

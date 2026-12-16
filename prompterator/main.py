@@ -3,7 +3,6 @@ import logging
 import os
 import traceback as tb
 from collections import OrderedDict
-from datetime import datetime
 
 import pandas as pd
 import streamlit as st
@@ -207,7 +206,7 @@ def load_datafiles_into_session():
 
     # sort files from least to most recent
     datafiles.sort(
-        key=lambda f: u.get_creation_timestamp(os.path.join(c.DATA_STORE_DIR, f)),
+        key=lambda f: u.get_datafile_sort_key(os.path.join(c.DATA_STORE_DIR, f)),
         reverse=False,
     )
 
@@ -373,14 +372,8 @@ def set_up_ui_saved_datafiles():
                     prompt_name = metadata.get(c.PROMPT_NAME_KEY, "") or "&nbsp;"
 
                     # prettify the timestamp
-                    input_timestamp = metadata[c.TIMESTAMP_COL]
-                    input_format = "%Y-%m-%d-%H-%M-%S"
-                    fallback_input_format = "%m-%d-%y_%H:%M:%S"
+                    timestamp = u.parse_datafile_timestamp(metadata[c.TIMESTAMP_COL])
                     output_format = "%I:%M %p — %b %d, %Y"
-                    try:
-                        timestamp = datetime.strptime(input_timestamp, input_format)
-                    except ValueError:
-                        timestamp = datetime.strptime(input_timestamp, fallback_input_format)
 
                     st.markdown(
                         f"""

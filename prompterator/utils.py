@@ -218,7 +218,7 @@ def get_correctness_summary(df):
 
 
 def save_labelled_data():
-    ts = datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
+    ts = datetime.now().strftime(c.DATAFILE_TIMESTAMP_FORMAT)
     file_name = f"{c.DATA_STORE_DIR}/{ts}.json"
     model = st.session_state[c.MODEL_KEY]
     configurable_params = {name: st.session_state[name] for name in model.configurable_params}
@@ -244,11 +244,29 @@ def ensure_datafiles_directory_exists():
     os.makedirs(c.DATA_STORE_DIR, exist_ok=True)
 
 
-def get_creation_timestamp(path):
-    # works around the strange behaviour on Mac where os.path.getctime returns time of last
-    # modification instead of creation time (
-    # https://stackoverflow.com/questions/946967/get-file-creation-time-with-python-on-mac)
-    return os.stat(path).st_birthtime
+def parse_datafile_timestamp(timestamp):
+    """Parses a datafile timestamp written in the current or the legacy format.
+
+    Raises:
+        ValueError: if the timestamp matches neither format.
+    """
+    try:
+        return datetime.strptime(timestamp, c.DATAFILE_TIMESTAMP_FORMAT)
+    except ValueError:
+        return datetime.strptime(timestamp, c.LEGACY_DATAFILE_TIMESTAMP_FORMAT)
+
+
+def get_datafile_sort_key(path):
+    """Returns the time a datafile was saved at, as a POSIX timestamp.
+
+    Datafiles are named after the time they were saved at, so the name is used. Files whose name
+    isn't a timestamp fall back to their last modification time.
+    """
+    try:
+        file_stem = os.path.splitext(os.path.basename(path))[0]
+        return parse_datafile_timestamp(file_stem).timestamp()
+    except ValueError:
+        return os.path.getmtime(path)
 
 
 def get_prompt_creator():
